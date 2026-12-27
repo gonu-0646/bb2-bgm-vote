@@ -40,7 +40,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:14px;color:var(--sub)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .key .now{color:var(--text);font-weight:700}
-#joint{width:100%;margin-top:10px;background:var(--bg)}
+.jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.jump button{background:var(--bg);padding:8px 6px}
 .time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--sub)}
 fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}
 legend,label.t{font-weight:700;padding:0;display:block;margin-bottom:6px}
@@ -79,7 +80,7 @@ textarea{min-height:96px;resize:vertical}
   <div class="parts" id="parts" aria-hidden="true"><span class="intro"></span><span class="one"></span><span class="two"></span></div>
   <div class="row time"><span class="grow" id="now">0:00</span><span id="len"></span></div>
   <div class="key" id="key"><span><i class="intro"></i>イントロ</span><span><i class="one"></i>ループ1周目</span><span><i class="two"></i>ループ2周目</span></div>
-  <button type="button" id="joint">ループのつなぎ目を聴く</button>
+  <div class="jump" id="jump"><button type="button" id="intro">イントロを聴く</button><button type="button" id="joint">つなぎ目を聴く</button></div>
   <p class="sub">再生中に別のボタンを押すと、同じ場所から切り替わります（長さが違う曲は最初から）。</p>
   <form id="form">
     <fieldset><legend>どれがいい？</legend><div class="pick" id="pick"></div></fieldset>
@@ -148,11 +149,13 @@ function tick() {
 }
 const loopOf = () => (songs[cur].loop || [])[Math.max(0, on)];
 // つなぎ目（1 周目の終わり → ループの頭）の 5 秒前から鳴らす
-$('joint').onclick = () => {
-  const i = Math.max(0, on), a = audio[i], go = () => { a.currentTime = Math.max(0, loopOf()[1] - 5); };
+$('joint').onclick = () => jump(() => loopOf()[1] - 5);
+$('intro').onclick = () => jump(() => 0);
+function jump(to) {
+  const i = Math.max(0, on), a = audio[i], go = () => { a.currentTime = Math.max(0, to()); };
   if (a.paused) toggle(i);
   if (a.readyState) go(); else a.addEventListener('loadedmetadata', go, { once: true });
-};
+}
 function toggle(i) {
   const a = audio[i];
   if (!a.paused) { a.pause(); return; }
@@ -186,7 +189,7 @@ function marks() {
 }
 function open(i) {
   cur = i; on = -1;
-  $('parts').hidden = $('key').hidden = $('joint').hidden = !loopOf();
+  $('parts').hidden = $('key').hidden = $('jump').hidden = !loopOf();
   const s = songs[i], d = st.drafts[s.no] || st.votes[s.no] || {};
   audio.forEach((a, k) => { a.pause(); a.src = 'audio/' + String(s.no).padStart(2, '0') + 'abc'[k] + '.m4a?' + s.sig; });
   $('title').textContent = s.name; $('count').textContent = 'No.' + s.no;
