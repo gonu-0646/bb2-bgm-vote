@@ -92,9 +92,7 @@ if (!/^[0-9a-f]{32}$/.test(st.voter)) st.voter = [...crypto.getRandomValues(new 
 st.votes = st.votes || {}; st.drafts = st.drafts || {};      // votes[番号] = {choice, comment, name, sent}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 save();
-// 人によって始まる曲を変えて、最初の曲ばかりに票が集まらないようにする
-const songs = window.SONGS, start = parseInt(st.voter.slice(0, 6), 16) % songs.length;
-const order = songs.map((_, i) => (i + start) % songs.length);
+const songs = window.SONGS, order = songs.map((_, i) => i);      // No.1 から順番
 let cur = -1, on = -1, drag = false;
 const audio = ABC.map(() => { const a = new Audio(); a.preload = 'metadata'; return a; });
 const mmss = t => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
