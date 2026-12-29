@@ -67,9 +67,10 @@ textarea{min-height:96px;resize:vertical}
 <body>
 <main>
 <h1>BB2 BGM 聴き比べ投票</h1>
-<p class="sub">BB2 日本語版に入れる戦闘曲を選んでいます。A・B・C を聴いて、いちばん好きなものに投票してください。1 曲だけでも、途中でやめても大丈夫です。</p>
+<p id="closed" class="card" hidden><b>投票は締め切りました。</b><br>たくさんの投票と感想、ありがとうございました！ 曲はこのまま聴けます。</p>
+<p class="sub" id="lead">BB2 日本語版に入れる戦闘曲を選んでいます。A・B・C を聴いて、いちばん好きなものに投票してください。1 曲だけでも、途中でやめても大丈夫です。</p>
 <p id="setup" class="bad" hidden>まだ準備中です。聴くことはできますが、投票は送れません。</p>
-<label class="t" for="name" style="margin-top:14px">名前（なくてもOK）</label>
+<label class="t" id="nameLabel" for="name" style="margin-top:14px">名前（なくてもOK）</label>
 <input id="name" type="text" maxlength="40" autocomplete="off" placeholder="Discord の名前など">
 
 <section class="card" aria-labelledby="title">
@@ -96,11 +97,13 @@ textarea{min-height:96px;resize:vertical}
   <div class="row"><h2 class="grow" style="font-size:18px">曲の一覧</h2><span class="sub" id="done"></span></div>
   <ul class="list" id="list"></ul>
 </section>
-<p class="sub">入力した名前・選んだもの・改善点は、BB2 日本語版の作者に届きます。同じ曲にもう一度投票すると、前の票が書き換わります。</p>
+<p class="sub" id="foot">入力した名前・選んだもの・改善点は、BB2 日本語版の作者に届きます。同じ曲にもう一度投票すると、前の票が書き換わります。</p>
 </main>
 <script src="songs.js"></script>
 <script>
 'use strict';
+const CLOSED = true;                                         // 投票の締め切り。false に戻すと再開
+if (CLOSED) window.VOTE_URL = '';
 const $ = id => document.getElementById(id), KEY = 'bb2-bgm-vote', ABC = ['A', 'B', 'C'];
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -237,7 +240,9 @@ async function resend() {
   $('retry').disabled = false; say(bad ? bad + ' 曲ぶんがまだ送れていません。' : '残っていた票を送りました。', bad ? 'bad' : 'ok');
 }
 $('retry').onclick = resend;
-$('setup').hidden = !!window.VOTE_URL;
+$('setup').hidden = CLOSED || !!window.VOTE_URL;
+$('closed').hidden = !CLOSED;
+if (CLOSED) for (const id of ['lead', 'nameLabel', 'name', 'form', 'foot']) $(id).hidden = true;
 open(order.find(i => !st.votes[songs[i].no]) ?? order[0]);
 if (window.VOTE_URL && Object.values(st.votes).some(v => !v.sent)) resend();
 </script>
